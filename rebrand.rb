@@ -37,7 +37,7 @@ def set_path(hash, keys, value)
   node[last] = value
 end
 filled = 0
-Dir[File.join(SRC, "ar-overrides", "*.json")].each do |file|
+Dir[File.join(SRC, "ar-overrides", "*.json")].sort.each do |file|   # zz-*.json (hand fixes) last
   JSON.parse(File.read(file)).each do |target, pairs|
     next unless File.exist?(target)
     if target.end_with?(".yml")
@@ -150,6 +150,20 @@ links = 0
   links += 1 if edit(f) { |t| t.gsub(%r{https?://(?:www\.|help\.|status\.|testimonials\.cdn\.|hub\.2\.)?chatwoot\.com(?:/[^\s"'`<>)\\]*)?}, HOME) }
 end
 log "#{links} file(s) with chatwoot.com links repointed"
+
+# Chat widget install code that hotels paste on their sites: Gulfotel names.
+# The script still accepts the old names, so already-installed widgets keep working.
+edit("app/models/channel/web_widget.rb") { |t| t.gsub("window.chatwootSDK.run(", "window.gulfotelSDK.run(") }
+edit("app/javascript/entrypoints/sdk.js") do |t|
+  t = t.sub("const chatwootSettings = window.chatwootSettings || {};",
+            "const chatwootSettings = window.gulfotelSettings || window.chatwootSettings || {};")
+  t = t.sub(/\n  window\.\$chatwoot = \{/, "\n  window.$gulfotel = window.$chatwoot = {")
+  t.include?("window.gulfotelSDK") ? t : t + "\nwindow.gulfotelSDK = window.chatwootSDK;\n"
+end
+Dir["app/javascript/**/i18n/locale/**/*.json"].each do |f|
+  edit(f) { |t| t.gsub("window.chatwootSettings", "window.gulfotelSettings") }
+end
+log "widget install code uses Gulfotel names"
 
 branding = "app/javascript/shared/components/Branding.vue"
 if edit(branding) { |t| t.sub('v-if="globalConfig.brandName && !disableBranding"', 'v-if="false"') }
