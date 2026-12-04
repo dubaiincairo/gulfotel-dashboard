@@ -62,7 +62,8 @@ D_DIR=/opt/gulfotel-dashboard
 dash_healthy() {
   local i
   for i in $(seq 1 36); do
-    [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:3000/api)" = 200 ] && return 0
+    # Rails forces https: say the request came through the https proxy, or it answers 301.
+    [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 -H 'X-Forwarded-Proto: https' http://127.0.0.1:3000/api)" = 200 ] && return 0
     sleep 5
   done
   return 1
