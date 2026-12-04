@@ -95,8 +95,9 @@ files.uniq.each do |path|
     if path.match?(AR_FILE)
       t.gsub(WORD, "غلفوتيل")
     elsif path.end_with?(".erb")
-      t = t.gsub(/(['"])Chatwoot\1/, "GulfotelBrand.name")          # inside Ruby code
-      t.gsub(WORD, "<%= GulfotelBrand.name %>")                        # in the HTML
+      # inside Ruby code (<% ... %>) the literal becomes a call; in the HTML an output tag
+      t = t.gsub(/<%.*?%>/m) { |code| code.gsub(/(['"])Chatwoot\1/, "GulfotelBrand.name") }
+      t.gsub(WORD, "<%= GulfotelBrand.name %>")
     else
       t.gsub(WORD, "Gulfotel")
     end
