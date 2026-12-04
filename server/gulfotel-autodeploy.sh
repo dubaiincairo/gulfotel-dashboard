@@ -69,7 +69,30 @@ dash_healthy() {
   return 1
 }
 set_dash_image() { sed -i "s#^CHATWOOT_IMAGE=.*#CHATWOOT_IMAGE=$1#" "$D_DIR/.env"; }
-if id=$(pull_new dashboard "$D_IMAGE"); then
+# Coolify-managed (after server/dashboard-to-coolify.sh): the stack runs the local tag
+# gulfotel/dashboard:current; we move the tag and ask Coolify to restart the stack.
+COOLIFY_API=http://127.0.0.1:8000/api/v1
+coolify() { curl -s -X POST -H "Authorization: Bearer $(cat /root/coolify-api-token.txt)" "$COOLIFY_API/services/$1/$2"; }
+D_SVC=$(cat /root/coolify-dashboard-uuid 2>/dev/null)
+if [ -n "$D_SVC" ] && id=$(pull_new dashboard "$D_IMAGE"); then
+  log "dashboard (Coolify): new version $(revision "$D_IMAGE") - updating"
+  docker tag gulfotel/dashboard:current gulfotel/dashboard:previous
+  docker tag "$D_IMAGE" gulfotel/dashboard:current
+  coolify "$D_SVC" restart >> "$STATE/dashboard.last.log"; echo >> "$STATE/dashboard.last.log"
+  sleep 20
+  rails=$(docker ps -q -f "name=gulfotel-rails-$D_SVC" | head -1)
+  if dash_healthy && [ -n "$rails" ] \
+     && docker exec "$rails" bundle exec rails db:chatwoot_prepare >> "$STATE/dashboard.last.log" 2>&1; then
+    echo "$id" > "$STATE/dashboard.deployed"; rm -f "$STATE/dashboard.failed"
+    log "dashboard: live on $(revision "$D_IMAGE")"
+  else
+    echo "$id" > "$STATE/dashboard.failed"
+    log "dashboard: update FAILED, going back to the previous version (see $STATE/dashboard.last.log)"
+    docker tag gulfotel/dashboard:previous gulfotel/dashboard:current
+    coolify "$D_SVC" restart >> "$STATE/dashboard.last.log"; sleep 20
+    dash_healthy && log "dashboard: previous version running again" || log "dashboard: previous version NOT answering - needs a person"
+  fi
+elif [ -z "$D_SVC" ] && id=$(pull_new dashboard "$D_IMAGE"); then
   log "dashboard: new version $(revision "$D_IMAGE") - updating"
   cd "$D_DIR"
   # Keep the running image under a fixed name so we can go back to it.
