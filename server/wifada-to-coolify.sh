@@ -31,11 +31,7 @@ python3 - <<'PY' || { log "convert failed"; exit 1; }
 import json, yaml
 c = json.load(open("/root/wifada-rendered.json"))
 c.pop("name", None); c.pop("networks", None)
-def esc(x):
-    if isinstance(x, str): return x.replace("$", "$$")
-    if isinstance(x, list): return [esc(i) for i in x]
-    if isinstance(x, dict): return {k: esc(v) for k, v in x.items()}
-    return x
+# `docker compose config` already writes literal dollars as $$, so no extra escaping here.
 for n, s in c["services"].items():
     s.pop("networks", None); s.pop("container_name", None)
     if str(s.get("image", "")).startswith("ghcr.io/dubaiincairo/wifada-pms"):
@@ -46,7 +42,6 @@ for n, s in c["services"].items():
         s["ports"] = ["127.0.0.1:8080:8080"]
     elif "ports" in s:
         s.pop("ports")
-c["services"] = esc(c["services"])
 c["volumes"] = {k: {"external": True, "name": v.get("name", "kamra_" + k)} for k, v in c.get("volumes", {}).items()}
 open("/opt/kamra/coolify-compose.yml", "w").write(yaml.safe_dump(c, sort_keys=False, width=1000))
 print("volumes:", " ".join(v["name"] for v in c["volumes"].values()))
@@ -70,6 +65,11 @@ PY
   SVC=$(echo "$R" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("uuid",""))')
   [ -n "$SVC" ] || { log "create failed: $(echo "$R" | head -c 400)"; exit 1; }
   echo "$SVC" > /root/coolify-wifada-uuid
+else
+  # Service exists from an earlier run: replace its compose with the fresh one.
+  BODY=$(python3 -c 'import base64,json; print(json.dumps({"docker_compose_raw": base64.b64encode(open("/opt/kamra/coolify-compose.yml","rb").read()).decode()}))')
+  R=$(curl -s -o /tmp/coolify-patch.out -w '%{http_code}' "${H[@]}" -X PATCH $API/services/$SVC -d "$BODY")
+  case "$R" in 2*) ;; *) log "compose update failed ($R): $(head -c 400 /tmp/coolify-patch.out)"; exit 1;; esac
 fi
 log "service $SVC"
 
