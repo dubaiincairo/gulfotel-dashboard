@@ -21,3 +21,9 @@ set in the dashboard's installation settings, not here.
 ## Updating Chatwoot
 Change `CHATWOOT_VERSION` in the Dockerfile (and `PNPM_VERSION` to Chatwoot's
 `packageManager`), check `rebrand.rb` still finds its targets, push to `main`, then push `main` to `live`.
+
+## Server side
+`server/` holds the copy installed on the Gulfotel server in `/opt/gulfotel-autodeploy/`
+(`gulfotel-autodeploy.sh` + a systemd timer that runs it every 5 minutes). It deploys both this
+dashboard and Wifada PMS. After changing it here, copy it to the server by hand; it is not
+deployed automatically.

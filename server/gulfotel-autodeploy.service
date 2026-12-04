@@ -1,0 +1,9 @@
+[Unit]
+Description=Gulfotel auto-deploy (pull new Wifada / dashboard versions from GitHub)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/gulfotel-autodeploy/gulfotel-autodeploy.sh
+TimeoutStartSec=2h
