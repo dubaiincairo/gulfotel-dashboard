@@ -5,7 +5,7 @@
 #   dubaiincairo/wifada-pms          -> ghcr.io/dubaiincairo/wifada-pms:live
 #   dubaiincairo/gulfotel-dashboard  -> ghcr.io/dubaiincairo/gulfotel-dashboard:live
 # This script pulls those tags; when one points at a new image it deploys it:
-#   Wifada:    /opt/kamra/install.sh update (backup first; no backup = no update), then migrate.
+#   Wifada:    backup first (no backup = no update), move the image tag, restart under Coolify, migrate.
 #   Dashboard: swap the image, run migrations, health-check; on failure go back to the old image.
 # A version that failed once is not retried until a newer one is published.
 # Log: /var/log/gulfotel-autodeploy.log   State: /var/lib/gulfotel-autodeploy/
@@ -43,7 +43,37 @@ revision() { docker image inspect -f '{{index .Config.Labels "org.opencontainers
 
 # ---------------------------------------------------------------- Wifada PMS
 W_IMAGE=ghcr.io/dubaiincairo/wifada-pms:live
-if id=$(pull_new wifada "$W_IMAGE"); then
+W_SVC=$(cat /root/coolify-wifada-uuid 2>/dev/null)
+w_backend() { docker ps -q -f "name=backend-$W_SVC" | head -1; }
+if [ -n "$W_SVC" ] && id=$(pull_new wifada "$W_IMAGE"); then
+  # Under Coolify: backup, move the local tag, restart the Coolify service, migrate.
+  log "wifada: new version $(revision "$W_IMAGE") - updating (backup, swap, migrate)"
+  b=$(w_backend)
+  if [ -z "$b" ] || ! docker exec "$b" bench --site all backup --with-files > "$STATE/wifada.last.log" 2>&1; then
+    echo "$id" > "$STATE/wifada.failed"
+    log "wifada: backup FAILED - nothing changed, see $STATE/wifada.last.log"
+  else
+    docker tag wifada/pms:current wifada/pms:previous
+    docker tag "$W_IMAGE" wifada/pms:current
+    curl -s -X POST -H "Authorization: Bearer $(cat /root/coolify-api-token.txt)" \
+      "http://127.0.0.1:8000/api/v1/services/$W_SVC/restart" >> "$STATE/wifada.last.log"
+    sleep 30; up=""
+    for i in $(seq 1 60); do
+      b=$(w_backend)
+      [ -n "$b" ] && docker exec "$b" bench --version >/dev/null 2>&1 && { up=1; break; }
+      sleep 5
+    done
+    if [ -n "$up" ] && docker exec "$b" bench --site all migrate >> "$STATE/wifada.last.log" 2>&1 \
+         && docker exec "$b" bench --site all clear-cache >> "$STATE/wifada.last.log" 2>&1; then
+      code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://pms.gulfotel.online/pms)
+      echo "$id" > "$STATE/wifada.deployed"; rm -f "$STATE/wifada.failed"
+      log "wifada: live on $(revision "$W_IMAGE") (site answers $code)"
+    else
+      echo "$id" > "$STATE/wifada.failed"
+      log "wifada: update FAILED after the swap, see $STATE/wifada.last.log (backup taken first; previous image is wifada/pms:previous)"
+    fi
+  fi
+elif [ -z "$W_SVC" ] && id=$(pull_new wifada "$W_IMAGE"); then
   log "wifada: new version $(revision "$W_IMAGE") - updating (backup, swap, migrate)"
   if KAMRA_PULL=1 KAMRA_IMAGE=ghcr.io/dubaiincairo/wifada-pms KAMRA_TAG=live \
        /opt/kamra/install.sh update > "$STATE/wifada.last.log" 2>&1; then
