@@ -4,7 +4,9 @@ Gulfotel's customer-conversations dashboard (`app.gulfotel.online`). **It is bas
 Chatwoot Community Edition** (https://github.com/chatwoot/chatwoot), MIT-licensed; Chatwoot's
 LICENSE stays in the image.
 
-`rebrand.rb` renames the visible word "Chatwoot" (Arabic files → "غلفوتيل", others →
+`rebrand.rb` fills Chatwoot's missing Arabic (`ar-overrides/`, 3,839 texts translated for v4.19.0),
+adds Arabic emails (`ar-mailers/`) and Arabic email subjects (`ar-subjects.json`), makes server pages
+right-to-left in Arabic, removes every link and call to Chatwoot Inc., and renames the visible word "Chatwoot" (Arabic files → "غلفوتيل", others →
 "Gulfotel") in translations and page/email templates and removes the widget "Powered by"
 strip; the Dockerfile then rebuilds the front-end bundles. Logos, brand name and links are
 set in the dashboard's installation settings, not here.
@@ -19,6 +21,8 @@ set in the dashboard's installation settings, not here.
 - Roll back: `git push -f origin <old-sha>:live`.
 
 ## Updating Chatwoot
+After a version change, new or changed English texts will have no Arabic: re-run the extraction
+(see `ar-overrides/README` in the Gulfotel notes) and translate only the new ones.
 Change `CHATWOOT_VERSION` in the Dockerfile (and `PNPM_VERSION` to Chatwoot's
 `packageManager`), check `rebrand.rb` still finds its targets, push to `main`, then push `main` to `live`.
 

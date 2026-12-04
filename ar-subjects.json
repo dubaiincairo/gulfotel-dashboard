@@ -1,0 +1,107 @@
+[
+ {
+  "file": "app/mailers/team_notifications/automation_notification_mailer.rb",
+  "literal": "'This email has been sent via automation rule actions.'",
+  "arabic": "'تم إرسال هذه الرسالة عبر إجراءات قاعدة الأتمتة.'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/integrations_notification_mailer.rb",
+  "literal": "'Your Slack integration has expired'",
+  "arabic": "'انتهت صلاحية الربط مع سلاك'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/integrations_notification_mailer.rb",
+  "literal": "'Your Dialogflow integration was disconnected'",
+  "arabic": "'تم فصل الربط مع دايالوج فلو'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/integrations_notification_mailer.rb",
+  "literal": "'Your OpenAI integration was disconnected'",
+  "arabic": "'تم فصل الربط مع أوبن إيه آي'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/channel_notifications_mailer.rb",
+  "literal": "'Your Facebook page connection has expired'",
+  "arabic": "'انتهت صلاحية الاتصال بصفحة فيسبوك'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/channel_notifications_mailer.rb",
+  "literal": "'Your Instagram connection has expired'",
+  "arabic": "'انتهت صلاحية الاتصال بإنستغرام'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/channel_notifications_mailer.rb",
+  "literal": "'Your TikTok connection has expired'",
+  "arabic": "'انتهت صلاحية الاتصال بتيك توك'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/channel_notifications_mailer.rb",
+  "literal": "'Your Whatsapp connection has expired'",
+  "arabic": "'انتهت صلاحية الاتصال بواتساب'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/channel_notifications_mailer.rb",
+  "literal": "'Your email inbox has been disconnected. Please update the credentials for SMTP/IMAP'",
+  "arabic": "'تم فصل صندوق الوارد الخاص بالبريد الإلكتروني. يُرجى تحديث بيانات الاعتماد الخاصة بـ SMTP/IMAP'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
+  "literal": "'Your Chatwoot account deletion has been scheduled'",
+  "arabic": "'تمت جدولة حذف حسابك في غلفوتيل'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
+  "literal": "'Your Chatwoot account is scheduled for deletion due to inactivity'",
+  "arabic": "'تمت جدولة حذف حسابك في غلفوتيل بسبب عدم النشاط'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
+  "literal": "'Contact Import Completed'",
+  "arabic": "'اكتمل استيراد جهات الاتصال'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
+  "literal": "'Contact Import Failed'",
+  "arabic": "'تعذّر استيراد جهات الاتصال'"
+ },
+ {
+  "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
+  "literal": "\"Your contact's export file is available to download.\"",
+  "arabic": "\"ملف تصدير جهات الاتصال متاح للتنزيل.\""
+ },
+ {
+  "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
+  "literal": "'Automation rule disabled due to validation errors.'",
+  "arabic": "'تم تعطيل قاعدة الأتمتة بسبب أخطاء في التحقق.'"
+ },
+ {
+  "file": "app/mailers/agent_notifications/conversation_notifications_mailer.rb",
+  "literal": "\"#{@agent.available_name}, A new conversation [ID - #{@conversation.display_id}] has been created in #{inbox_name}.\"",
+  "arabic": "\"#{@agent.available_name}، تم إنشاء محادثة جديدة [رقم - #{@conversation.display_id}] في #{inbox_name}.\""
+ },
+ {
+  "file": "app/mailers/agent_notifications/conversation_notifications_mailer.rb",
+  "literal": "\"#{@agent.available_name}, A new conversation [ID - #{@conversation.display_id}] has been assigned to you.\"",
+  "arabic": "\"#{@agent.available_name}، تم إسناد محادثة جديدة إليك [رقم - #{@conversation.display_id}].\""
+ },
+ {
+  "file": "app/mailers/agent_notifications/conversation_notifications_mailer.rb",
+  "literal": "\"#{@agent.available_name}, You have been mentioned in conversation [ID - #{@conversation.display_id}]\"",
+  "arabic": "\"#{@agent.available_name}، تمت الإشارة إليك في المحادثة [رقم - #{@conversation.display_id}]\""
+ },
+ {
+  "file": "app/mailers/agent_notifications/conversation_notifications_mailer.rb",
+  "literal": "\"#{@agent.available_name}, New message in your assigned conversation [ID - #{@conversation.display_id}].\"",
+  "arabic": "\"#{@agent.available_name}، رسالة جديدة في محادثة مُسندة إليك [رقم - #{@conversation.display_id}].\""
+ },
+ {
+  "file": "app/mailers/agent_notifications/conversation_notifications_mailer.rb",
+  "literal": "\"#{@agent.available_name}, New message in your participating conversation [ID - #{@conversation.display_id}].\"",
+  "arabic": "\"#{@agent.available_name}، رسالة جديدة في محادثة تشارك فيها [رقم - #{@conversation.display_id}].\""
+ },
+ {
+  "file": "app/mailers/administrator_notifications/account_compliance_mailer.rb",
+  "literal": "\"Account Deletion Notice for #{account.id} - #{account.name}\"",
+  "arabic": "\"إشعار حذف الحساب #{account.id} - #{account.name}\""
+ }
+]

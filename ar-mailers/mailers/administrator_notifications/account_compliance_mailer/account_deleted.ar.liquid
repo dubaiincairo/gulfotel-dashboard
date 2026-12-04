@@ -1,0 +1,30 @@
+<p>مرحبًا،</p>
+
+<p>نود إعلامك بأنه تم حذف أحد الحسابات نهائيًا من خادم غلفوتيل الخاص بك.</p>
+
+<p>
+  <strong>خادم غلفوتيل:</strong> {{ meta.instance_url }}<br>
+  <strong>معرّف الحساب:</strong> {{ meta.account_id }}<br>
+  <strong>اسم الحساب:</strong> {{ meta.account_name }}<br>
+  <strong>موعد الحذف المقرر:</strong> {{ meta.marked_for_deletion_at }}<br>
+  <strong>تاريخ الحذف:</strong> {{ meta.deleted_at }}<br>
+  <strong>سبب الحذف:</strong> {{ meta.deletion_reason }}
+</p>
+
+{% if meta.deleted_user_count > 0 %}
+<p>
+  <strong>المستخدمون المحذوفون ({{ meta.deleted_user_count }}):</strong><br>
+  {% for user in meta.soft_deleted_users %}
+    معرّف المستخدم: {{ user.user_id }}، البريد الإلكتروني: {{ user.user_email }}{% unless forloop.last %}<br>{% endunless %}
+  {% endfor %}
+</p>
+{% else %}
+<p>
+  <strong>المستخدمون المحذوفون:</strong> لا يوجد
+</p>
+{% endif %}
+
+<p>تُعد هذه الرسالة سجلًا لأغراض الامتثال.</p>
+
+<p>شكرًا لك،<br>
+نظام غلفوتيل</p>

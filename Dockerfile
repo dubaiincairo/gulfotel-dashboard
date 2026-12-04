@@ -6,8 +6,9 @@ ARG CHATWOOT_VERSION=v4.19.0-ce
 FROM chatwoot/chatwoot:${CHATWOOT_VERSION}
 ARG PNPM_VERSION=10.2.0
 
-COPY rebrand.rb /tmp/rebrand.rb
-RUN ruby /tmp/rebrand.rb && rm /tmp/rebrand.rb
+# rebrand.rb + Arabic translations (ar-overrides/), Arabic emails (ar-mailers/), email subjects.
+COPY . /tmp/gulfotel
+RUN ruby /tmp/gulfotel/rebrand.rb && rm -rf /tmp/gulfotel
 
 # The runtime image has node but no npm/corepack: fetch the static pnpm binary.
 RUN wget -qO /usr/local/bin/pnpm "https://github.com/pnpm/pnpm/releases/download/v${PNPM_VERSION}/pnpm-linuxstatic-x64" \

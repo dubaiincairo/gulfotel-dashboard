@@ -1,0 +1,67 @@
+<%
+  brand_name = global_config['BRAND_NAME'] || 'Chatwoot'
+  recipient_name = @resource.name.presence || @resource.email
+  account_user = @resource&.account_users&.first
+  inviter = account_user&.inviter
+  account_name = account_user&.account&.name
+  invited_user = inviter.present? && @resource.unconfirmed_email.blank?
+
+  eyebrow = 'أهلًا بك'
+  heading = 'أكّد بريدك الإلكتروني للبدء'
+  intro_text =
+    "مرحبًا بك في #{brand_name}. نحتاج فقط إلى التحقق من بريدك الإلكتروني قبل أن تبدأ استخدام حسابك."
+  supporting_text = 'لن يستغرق ذلك سوى لحظة.'
+  action_text = 'تأكيد حسابي'
+  confirmation_params = { confirmation_token: @token }
+  confirmation_params[:route_url] = params[:redirect_url] if params[:redirect_url].present?
+  action_url = frontend_url('auth/confirmation', **confirmation_params)
+  info_title = nil
+  info_text = nil
+  detail_rows = []
+  detail_rows << ['البريد الإلكتروني الجديد', @resource.unconfirmed_email] if @resource.unconfirmed_email.present?
+
+  if @resource.unconfirmed_email.present?
+    eyebrow = 'تحديث البريد الإلكتروني'
+    heading = 'أكّد بريدك الإلكتروني الجديد'
+    intro_text = "تلقّينا طلبًا لتحديث البريد الإلكتروني في حسابك على #{brand_name}."
+    supporting_text = 'أكّد العنوان الجديد أدناه لإتمام التغيير.'
+    action_text = 'تأكيد البريد الإلكتروني'
+  elsif @resource.confirmed?
+    eyebrow = 'الحساب جاهز'
+    heading = 'حسابك جاهز'
+    intro_text = "حسابك على #{brand_name} مفعّل بالفعل."
+    supporting_text = 'استخدم الزر أدناه لتسجيل الدخول والمتابعة من حيث توقفت.'
+    action_text = 'فتح حسابي'
+    action_url = frontend_url('auth/sign_in')
+    detail_rows = []
+  elsif invited_user
+    eyebrow = 'دعوة إلى مساحة العمل'
+    heading = account_name.present? ? "أنت مدعو للانضمام إلى #{account_name}" : "أنت مدعو لتجربة #{brand_name}"
+    intro_text = if account_name.present?
+      "دعاك #{inviter.name} للانضمام إلى مساحة العمل #{account_name} على #{brand_name}."
+    else
+      "دعاك #{inviter.name} لتجربة #{brand_name}."
+    end
+    supporting_text = 'أنشئ حسابك لتبدأ العمل مع فريقك.'
+    action_text = 'قبول الدعوة'
+    reset_password_params = { reset_password_token: @resource.send(:set_reset_password_token) }
+    reset_password_params[:route_url] = params[:redirect_url] if params[:redirect_url].present?
+    reset_password_params[:sso_account_id] = params[:sso_account_id] if params[:sso_account_id].present?
+    action_url = frontend_url('auth/password/edit', **reset_password_params)
+    detail_rows = [['الداعي', inviter.name]]
+    detail_rows << ['مساحة العمل', account_name] if account_name.present?
+  end
+%>
+
+<%= render partial: 'devise/mailer/confirmation_body', locals: {
+  action_text: action_text,
+  action_url: action_url,
+  detail_rows: detail_rows,
+  eyebrow: eyebrow,
+  heading: heading,
+  info_text: info_text,
+  info_title: info_title,
+  intro_text: intro_text,
+  recipient_name: recipient_name,
+  supporting_text: supporting_text
+} %>
