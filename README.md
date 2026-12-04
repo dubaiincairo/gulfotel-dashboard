@@ -11,13 +11,13 @@ set in the dashboard's installation settings, not here.
 
 ## How a change goes live (auto-deploy)
 - Work on `main`. Nothing there touches the live server.
-- To release: `git push origin main:release` (or merge `main` into `release` on GitHub).
-- GitHub builds and publishes `ghcr.io/dubaiincairo/gulfotel-dashboard:release` (~25 min).
+- To release: `git push origin main:live` (or merge `main` into `live` on GitHub).
+- GitHub builds and publishes `ghcr.io/dubaiincairo/gulfotel-dashboard:live` (~25 min).
   A failed build publishes nothing.
 - The Gulfotel server checks that tag every 5 minutes (`gulfotel-autodeploy.timer`), swaps it
   in and runs the database migrations. Log: `/var/log/gulfotel-autodeploy.log`.
-- Roll back: `git push -f origin <old-sha>:release`.
+- Roll back: `git push -f origin <old-sha>:live`.
 
 ## Updating Chatwoot
 Change `CHATWOOT_VERSION` in the Dockerfile (and `PNPM_VERSION` to Chatwoot's
-`packageManager`), check `rebrand.rb` still finds its targets, push to `main`, then release.
+`packageManager`), check `rebrand.rb` still finds its targets, push to `main`, then push `main` to `live`.

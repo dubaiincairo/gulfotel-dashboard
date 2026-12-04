@@ -1,7 +1,7 @@
 # Gulfotel dashboard image: Chatwoot Community Edition + Gulfotel rebrand.
-# Built by .github/workflows/image.yml on every push to `release`.
+# Built by .github/workflows/image.yml on every push to `live`.
 # When Chatwoot is updated, change CHATWOOT_VERSION (and PNPM_VERSION to match
-# Chatwoot's package.json "packageManager"), then push to `release`.
+# Chatwoot's package.json "packageManager"), then push to `live`.
 ARG CHATWOOT_VERSION=v4.19.0-ce
 FROM chatwoot/chatwoot:${CHATWOOT_VERSION}
 ARG PNPM_VERSION=10.2.0

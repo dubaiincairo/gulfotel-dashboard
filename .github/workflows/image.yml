@@ -1,14 +1,14 @@
 name: Dashboard image
 
 # Gulfotel auto-deploy, step 1 of 2.
-# A push to `release` builds the dashboard image on GitHub's machines and
-# publishes ghcr.io/dubaiincairo/gulfotel-dashboard:release. The Gulfotel
+# A push to `live` builds the dashboard image on GitHub's machines and
+# publishes ghcr.io/dubaiincairo/gulfotel-dashboard:live. The Gulfotel
 # server checks that tag every 5 minutes and swaps it in (then runs the
 # database migrations). A failed build publishes nothing.
 
 on:
   push:
-    branches: [release]
+    branches: [live]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,7 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/dubaiincairo/gulfotel-dashboard:release
+            ghcr.io/dubaiincairo/gulfotel-dashboard:live
             ghcr.io/dubaiincairo/gulfotel-dashboard:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
