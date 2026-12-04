@@ -1,0 +1,23 @@
+# Gulfotel dashboard image
+
+Gulfotel's customer-conversations dashboard (`app.gulfotel.online`). **It is based on
+Chatwoot Community Edition** (https://github.com/chatwoot/chatwoot), MIT-licensed; Chatwoot's
+LICENSE stays in the image.
+
+`rebrand.rb` renames the visible word "Chatwoot" (Arabic files → "غلفوتيل", others →
+"Gulfotel") in translations and page/email templates and removes the widget "Powered by"
+strip; the Dockerfile then rebuilds the front-end bundles. Logos, brand name and links are
+set in the dashboard's installation settings, not here.
+
+## How a change goes live (auto-deploy)
+- Work on `main`. Nothing there touches the live server.
+- To release: `git push origin main:release` (or merge `main` into `release` on GitHub).
+- GitHub builds and publishes `ghcr.io/dubaiincairo/gulfotel-dashboard:release` (~25 min).
+  A failed build publishes nothing.
+- The Gulfotel server checks that tag every 5 minutes (`gulfotel-autodeploy.timer`), swaps it
+  in and runs the database migrations. Log: `/var/log/gulfotel-autodeploy.log`.
+- Roll back: `git push -f origin <old-sha>:release`.
+
+## Updating Chatwoot
+Change `CHATWOOT_VERSION` in the Dockerfile (and `PNPM_VERSION` to Chatwoot's
+`packageManager`), check `rebrand.rb` still finds its targets, push to `main`, then release.
