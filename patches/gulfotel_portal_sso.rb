@@ -15,7 +15,7 @@
 # created with a random password nobody knows), the account membership with the portal role
 # (owner/admin -> administrator, member -> agent), then Chatwoot's own one-time login link.
 # Anything wrong -> back to the portal with ?notice=sso-failed. Nothing about the ticket is logged.
-# Copied into config/initializers by rebrand.rb. Written against Chatwoot v4.19.0.
+# Copied into config/initializers by rebrand.rb, the controller into app/controllers. Written against Chatwoot v4.19.0.
 module GulfotelPortalSso
   PORTAL = ENV.fetch('GULFOTEL_PORTAL_URL', 'https://my.gulfotel.online').chomp('/')
   ISSUER = ENV.fetch('GULFOTEL_PORTAL_ISSUER', PORTAL)
@@ -127,49 +127,8 @@ module GulfotelPortalSso
   end
 end
 
-class GulfotelPortalSsoController < ActionController::Base
-  def enter
-    response.headers['Cache-Control'] = 'no-store'
-    response.headers['Referrer-Policy'] = 'no-referrer'
-    return back_to_portal if GulfotelPortalSso.throttled?(request.remote_ip)
-
-    claims = GulfotelPortalSso.verify(params[:t].to_s)
-    return back_to_portal unless claims && GulfotelPortalSso.first_use?(claims['jti'])
-
-    user = nil
-    ActiveRecord::Base.transaction do
-      account = GulfotelPortalSso.account_for(claims)
-      user = GulfotelPortalSso.user_for(claims) if account
-      raise ActiveRecord::Rollback unless account && user
-
-      GulfotelPortalSso.membership!(account, user, claims)
-    end
-    return back_to_portal unless user&.persisted?
-
-    sign_in_super_admin_console(user, claims)
-    redirect_to user.generate_sso_link, allow_other_host: true
-  rescue StandardError => e
-    Rails.logger.warn("[gulfotel-sso] sign-in from the portal failed: #{e.class}")
-    back_to_portal
-  end
-
-  private
-
-  # The super admin console (/super_admin) has no sign-in page of its own any more: Gulfotel staff who
-  # enter as the installation's super admin are signed in to it on the same trip from the portal.
-  def sign_in_super_admin_console(user, claims)
-    return unless user.type == 'SuperAdmin' && claims['stf'] == true
-
-    sign_in(:super_admin, SuperAdmin.find(user.id))
-  rescue StandardError => e
-    Rails.logger.warn("[gulfotel-sso] super admin console sign-in skipped: #{e.class}")
-  end
-
-  def back_to_portal
-    redirect_to "#{GulfotelPortalSso::PORTAL}/?notice=sso-failed", allow_other_host: true
-  end
-end
-
+# The controller is patches/gulfotel_portal_sso_controller.rb (copied into app/controllers): defining it
+# here, during boot, made `rake assets:precompile` fail (ActionController::Base loads every helper early).
 Rails.application.routes.prepend do
   get '/gulfotel/sso/enter', to: 'gulfotel_portal_sso#enter'
 
