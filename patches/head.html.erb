@@ -1,0 +1,14 @@
+    <%# Gulfotel (ported from Swiss Blue): link preview when the dashboard address is shared. %>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<%= GulfotelBrand.name %>">
+    <meta property="og:title" content="<%= GulfotelBrand.arabic? ? 'لوحة المحادثات | غلفوتيل' : 'Conversations dashboard | Gulfotel' %>">
+    <meta property="og:description" content="<%= GulfotelBrand.arabic? ? 'كل رسائل ضيوف فندقك من واتساب والموقع ووسائل التواصل في مكان واحد.' : 'Every guest message from WhatsApp, your website and social media in one place.' %>">
+    <meta property="og:image" content="https://gulfotel.online/opengraph-image.png">
+    <meta property="og:locale" content="<%= GulfotelBrand.arabic? ? 'ar_SA' : 'en_US' %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <%# Gulfotel (ported from Swiss Blue): each line of a message, and of the reply box while typing, takes the
+        direction of its first letter, so Arabic lines sit on the right and English lines on the left in either interface. %>
+    <style>
+      .prose-bubble :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start !important; }
+      .ProseMirror :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start !important; }
+    </style>

@@ -1,0 +1,107 @@
+    <%# Gulfotel (ported from Swiss Blue): the conversation list opens on the "All" tab instead of "Mine"
+        (Chatwoot v4.19.0 hard-codes "Mine" in ChatList.vue). Each time a list appears this clicks its last tab once,
+        if that tab is "All"; people can still switch tabs. Re-check the selector and labels on Chatwoot upgrades. %>
+    <script>
+      (function () {
+        var ALL_LABELS = ['All', 'الكل', 'جميع المحادثات', 'الجميع'];
+        var seen = new WeakSet();
+        function openAllTab() {
+          var lists = document.querySelectorAll('.conversations-list-wrap');
+          for (var i = 0; i < lists.length; i++) {
+            var list = lists[i];
+            if (seen.has(list)) continue;
+            var tabs = list.querySelectorAll(':scope > div > ul > li > a');
+            if (!tabs.length) continue;
+            seen.add(list);
+            var last = tabs[tabs.length - 1];
+            var label = last.firstChild ? last.firstChild.textContent.trim() : '';
+            if (ALL_LABELS.indexOf(label) !== -1) last.click();
+          }
+        }
+        new MutationObserver(openAllTab).observe(document.documentElement, { childList: true, subtree: true });
+      })();
+    </script>
+    <%# Gulfotel (ported from Swiss Blue): "Right to left" / "Left to right" buttons in the reply-box toolbar, plus
+        Cmd/Ctrl+Shift+R and Cmd/Ctrl+Shift+L (and Ctrl+Right Shift / Ctrl+Left Shift on Windows, as in Word). They put a
+        right-to-left (U+200F) or left-to-right (U+200E) mark at the start of each selected paragraph, so the line turns in
+        the box and reaches the guest (WhatsApp included) in the same direction. Re-check `.reply-box .left-wrap` on upgrades. %>
+    <script>
+      (function () {
+        if (window.__gfDir) return;
+        window.__gfDir = true;
+        var RLM = '‏', LRM = '‎';
+        function arabicUi() { return (document.documentElement.lang || '').indexOf('ar') === 0 || document.documentElement.dir === 'rtl'; }
+        function blocks(ed) { return [].slice.call(ed.querySelectorAll('p, h1, h2, h3, h4, h5, h6')); }
+        function setDir(ed, mark) {
+          var sel = window.getSelection();
+          var r = sel.rangeCount && ed.contains(sel.anchorNode) ? sel.getRangeAt(0) : null;
+          var idx = [];
+          blocks(ed).forEach(function (b, i) { if (!r || r.intersectsNode(b)) idx.push(i); });
+          ed.focus();
+          var last = null;
+          idx.forEach(function (i) {
+            var b = blocks(ed)[i];
+            if (!b) return;
+            var t = document.createTreeWalker(b, NodeFilter.SHOW_TEXT).nextNode();
+            var rg = document.createRange();
+            if (t) {
+              rg.setStart(t, 0);
+              rg.setEnd(t, (t.data[0] === RLM || t.data[0] === LRM) ? 1 : 0);
+              if (t.data[0] === mark) { last = b; return; }
+            } else { rg.setStart(b, 0); rg.collapse(true); }
+            sel.removeAllRanges(); sel.addRange(rg);
+            document.execCommand('insertText', false, mark);
+            last = blocks(ed)[i];
+          });
+          if (last) { var e = document.createRange(); e.selectNodeContents(last); e.collapse(false); sel.removeAllRanges(); sel.addRange(e); }
+        }
+        var ICON = {
+          rtl: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v12M18 4v12M18 4h-6a3.5 3.5 0 0 0 0 7h2"/><path d="M10 20H3m3-3-3 3 3 3"/></svg>',
+          ltr: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v12M14 4v12M14 4H8a3.5 3.5 0 0 0 0 7h2"/><path d="M14 20h7m-3-3 3 3-3 3"/></svg>'
+        };
+        var MAC = /Mac|iPhone|iPad/.test(navigator.platform);
+        var K = MAC ? '⌘⇧' : 'Ctrl+Shift+';
+        function label(dir) {
+          if (arabicUi()) return (dir === 'rtl' ? 'من اليمين إلى اليسار' : 'من اليسار إلى اليمين') + ' (' + K + (dir === 'rtl' ? 'R' : 'L') + ')';
+          return (dir === 'rtl' ? 'Right to left' : 'Left to right') + ' (' + K + (dir === 'rtl' ? 'R' : 'L') + ')';
+        }
+        function addButtons() {
+          var bars = document.querySelectorAll('.reply-box .left-wrap');
+          for (var i = 0; i < bars.length; i++) {
+            var bar = bars[i];
+            if (bar.querySelector('.gf-dir')) continue;
+            var ref = bar.querySelector('button');
+            [['rtl', RLM], ['ltr', LRM]].forEach(function (d) {
+              var b = document.createElement('button');
+              b.type = 'button';
+              b.className = (ref ? ref.className.replace('v-popper--has-tooltip', '') : '') + ' gf-dir';
+              b.title = label(d[0]);
+              b.setAttribute('aria-label', label(d[0]));
+              b.innerHTML = ICON[d[0]];
+              b.addEventListener('mousedown', function (ev) { ev.preventDefault(); });
+              b.addEventListener('click', function (ev) {
+                ev.preventDefault();
+                var ed = b.closest('.reply-box').querySelector('.ProseMirror');
+                if (ed) setDir(ed, d[1]);
+              });
+              bar.appendChild(b);
+            });
+          }
+        }
+        document.addEventListener('keydown', function (ev) {
+          var ed = ev.target && ev.target.closest && ev.target.closest('.reply-box .ProseMirror');
+          if (!ed) return;
+          var mod = MAC ? ev.metaKey : ev.ctrlKey;
+          var k = (ev.key || '').toLowerCase();
+          var mark = null;
+          if (mod && ev.shiftKey && !ev.altKey && (k === 'r' || k === 'l')) mark = k === 'r' ? RLM : LRM;
+          else if (!MAC && ev.key === 'Shift' && ev.ctrlKey && !ev.altKey) mark = ev.location === 2 ? RLM : (ev.location === 1 ? LRM : null);
+          if (!mark) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          setDir(ed, mark);
+        }, true);
+        new MutationObserver(addButtons).observe(document.documentElement, { childList: true, subtree: true });
+        addButtons();
+      })();
+    </script>

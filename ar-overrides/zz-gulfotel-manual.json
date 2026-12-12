@@ -2,6 +2,9 @@
  "config/locales/ar.yml": {
   "installation.onboarding.name_placeholder": "أدخل اسمك الكامل. مثال: محمد العتيبي",
   "installation.onboarding.email_placeholder": "أدخل بريدك الإلكتروني للعمل. مثال: name@hotel.com",
-  "installation.onboarding.company_placeholder": "أدخل اسم شركتك. مثال: فندق الواحة"
+  "installation.onboarding.company_placeholder": "أدخل اسم شركتك. مثال: فندق الواحة",
+  "installation.onboarding.heading": "إعداد حساب المسؤول",
+  "super_admin.login.heading": "دخول مشرف النظام",
+  "super_admin.login.email": "البريد الإلكتروني"
  }
 }

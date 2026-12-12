@@ -8,7 +8,14 @@ LICENSE stays in the image.
 adds Arabic emails (`ar-mailers/`) and Arabic email subjects (`ar-subjects.json`), makes server pages
 right-to-left in Arabic, removes every link and call to Chatwoot Inc., and renames the visible word "Chatwoot" (Arabic files → "غلفوتيل", others →
 "Gulfotel") in translations and page/email templates and removes the widget "Powered by"
-strip; the Dockerfile then rebuilds the front-end bundles. Logos, brand name and links are
+strip; the Dockerfile then rebuilds the front-end bundles.
+
+`patches/` holds improvements first made for the Swiss Blue dashboard, made general for every hotel: agents who
+belong to a team see only their team's chats (plus chats with no team yet, and their own); new staff start Online;
+each message line takes its own direction (Arabic right, English left) with Right-to-left / Left-to-right buttons and
+Cmd/Ctrl+Shift+R / L in the reply box; the chat list opens on "All"; the WhatsApp menu button reads «اختر من القائمة».
+The new-account page's pick lists (job title, industry, source, language, time zone) are Arabic, and the sign-in
+pages use the Gulfotel look (no emoji, no pixel band, cobalt buttons). Logos, brand name and links are
 set in the dashboard's installation settings, not here.
 
 ## How a change goes live (auto-deploy)

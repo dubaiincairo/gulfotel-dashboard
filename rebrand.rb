@@ -317,3 +317,48 @@ must_edit("#{ONB}/account-details/useAccountEnrichment.js", "Arabic first") do |
         "const browserLang = codes.includes('ar') ? 'ar' : navigator.language?.replace('-', '_');")
 end
 log "new-account page lists in Arabic"
+
+# --- 7. Ported from the Swiss Blue dashboard (Dec 2026), made general for every Gulfotel hotel: see patches/.
+FileUtils.cp(File.join(SRC, "patches", "gulfotel_team_visibility.rb"), "config/initializers/gulfotel_team_visibility.rb")
+FileUtils.cp(File.join(SRC, "patches", "gulfotel_online_default.rb"), "config/initializers/gulfotel_online_default.rb")
+FileUtils.cp(File.join(SRC, "patches", "zz_gulfotel.yml"), "config/locales/zz_gulfotel.yml")
+must_edit("app/views/layouts/vueapp.html.erb", "head and body additions") do |t|
+  abort "rebrand: vueapp </head> or </body> not unique" unless t.scan("</head>").size == 1 && t.scan("</body>").size == 1
+  t.sub("  </head>", File.read(File.join(SRC, "patches", "head.html.erb")) + "  </head>")
+   .sub("  </body>", File.read(File.join(SRC, "patches", "body.html.erb")) + "  </body>")
+end
+log "Swiss Blue improvements added (team visibility, online by default, message direction, All tab, menu button)"
+
+# --- 8. Sign-in, setup and admin sign-in pages: Gulfotel look instead of the stock one.
+must_edit("app/views/super_admin/application/_standalone.html.erb", "Gulfotel sign-in look") do |t|
+  band = '<div class="fixed inset-x-0 top-0 h-64 bg-pixel-band [mask-image:linear-gradient(to_bottom,black,transparent)]"></div>'
+  abort "rebrand: standalone pixel band not found" unless t.include?(band)
+  abort "rebrand: standalone locals not found" unless t.include?("<%# locals: (heading:) -%>")
+  abort "rebrand: standalone heading not found" unless t.include?("<%= heading %></h1>")
+  t.sub(/\n\s*#{Regexp.escape(band)}/, "")
+   .sub("<%# locals: (heading:) -%>", "<%# locals: (heading:, subheading: nil) -%>")
+   .sub("<%= heading %></h1>",
+        "<%= heading %></h1>\n      <% if subheading %><p class=\"mt-2 text-center text-sm leading-6 text-n-slate-11\"><%= subheading %></p><% end %>")
+   .sub("</head>", <<~HTML + "</head>")
+     <style>
+         /* Gulfotel cobalt on the sign-in pages */
+         .bg-n-brand { background-color: #1b4dff !important; }
+         .hover\\:bg-n-blue-10:hover { background-color: #123acc !important; }
+         .focus-visible\\:outline-n-brand:focus-visible { outline-color: #1b4dff !important; }
+         input:focus { border-color: #1b4dff; }
+       </style>
+   HTML
+end
+must_edit("app/views/installation/onboarding/index.html.erb", "setup page explanation") do |t|
+  t.sub('heading: t("installation.onboarding.heading") do',
+        'heading: t("installation.onboarding.heading"), subheading: (GulfotelBrand.arabic? ? ' \
+        '"هذا الحساب هو المسؤول الرئيسي عن لوحة المحادثات. بعد الدخول تضيف فريقك وقنواتك." : ' \
+        '"This account is the main administrator of the conversations dashboard. After signing in you add your team and channels.") do')
+end
+must_edit("app/views/super_admin/devise/sessions/new.html.erb", "admin sign-in explanation") do |t|
+  t.sub('heading: t("super_admin.login.heading") do',
+        'heading: t("super_admin.login.heading"), subheading: (GulfotelBrand.arabic? ? ' \
+        '"لإدارة إعدادات النظام. للدخول إلى المحادثات استخدم صفحة الدخول المعتادة." : ' \
+        '"For system settings. To work on conversations, use the normal sign-in page.") do')
+end
+log "sign-in pages restyled"

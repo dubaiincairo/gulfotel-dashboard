@@ -1,0 +1,12 @@
+# Gulfotel: WhatsApp list-menu button text (Chatwoot default "Choose an item" / "اختر عنصر").
+# Copied into config/locales by rebrand.rb; loaded after Chatwoot's own files, so it wins.
+en:
+  conversations:
+    messages:
+      whatsapp:
+        list_button_label: 'Choose'
+ar:
+  conversations:
+    messages:
+      whatsapp:
+        list_button_label: 'اختر من القائمة'
