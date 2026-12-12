@@ -38,3 +38,11 @@ Change `CHATWOOT_VERSION` in the Dockerfile (and `PNPM_VERSION` to Chatwoot's
 (`gulfotel-autodeploy.sh` + a systemd timer that runs it every 5 minutes). It deploys both this
 dashboard and Wifada PMS. After changing it here, copy it to the server by hand; it is not
 deployed automatically.
+
+## Product name and logos
+
+The dashboard is the Gulfotel product **Midyaf (مضياف)**. Every page shows the product name in
+the page language (Arabic page: «مضياف», English page: "Midyaf") and its wordmark from
+`patches/brand/` (served at `/gulfotel/`), with "بتقنية غلفوتيل / Powered by Gulfotel" and the
+Gulfotel wordmark on the sign-in pages and in email footers. The installation name and logo
+saved in the super admin are overridden by `patches/gulfotel_product_brand.rb`.

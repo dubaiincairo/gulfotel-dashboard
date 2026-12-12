@@ -92,7 +92,7 @@
 
   {% assign brand_name = global_config['BRAND_NAME'] %}
   {% if brand_name == nil %}
-    {% assign brand_name = 'غلفوتيل' %}
+    {% assign brand_name = 'مضياف' %}
   {% endif %}
   {% assign brand_url = global_config['BRAND_URL'] %}
 
@@ -122,9 +122,9 @@
                 <td class="footer" style="padding: 20px 8px 0; text-align: center; color: #64748B; font-size: 13px; line-height: 21px;">
                   أُرسلت هذه الرسالة من
                   {% if brand_url != nil and brand_url != '' %}
-                    <a href="{{ brand_url }}" style="color: #2781F6; font-weight: 600; text-decoration: none;">{{ brand_name }}</a>.
+                    <a href="{{ brand_url }}" style="color: #2781F6; font-weight: 600; text-decoration: none;">{{ brand_name }}</a>، بتقنية غلفوتيل.
                   {% else %}
-                    <span style="color: #0F172A; font-weight: 600;">{{ brand_name }}</span>.
+                    <span style="color: #0F172A; font-weight: 600;">{{ brand_name }}</span>، بتقنية غلفوتيل.
                   {% endif %}
                 </td>
               </tr>

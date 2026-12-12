@@ -2,7 +2,8 @@
 # Runs inside the image build (see Dockerfile), on the original Chatwoot files.
 #
 # Goal: no user ever sees the name "Chatwoot", and Arabic pages are 100% Arabic and RTL.
-#  1. Visible word "Chatwoot" -> "غلفوتيل" in Arabic files, "Gulfotel" in other files;
+#  1. Visible word "Chatwoot" -> the product's own name: "مضياف" in Arabic files, "Midyaf" in
+#     other files (Gulfotel is the company: it appears as "بتقنية غلفوتيل / Powered by Gulfotel");
 #     in ERB views the name follows the page language at runtime (GulfotelBrand.name).
 #     Code names stay: ChatwootApp, Chatwoot.config, Chatwoot::X.
 #  2. Missing Arabic translations are filled from ar-overrides/*.json (Chatwoot's own
@@ -76,10 +77,13 @@ log "#{subjects} email subjects made bilingual"
 
 # --- 1. The name
 File.write("config/initializers/gulfotel_brand.rb", <<~RUBY)
-  # Gulfotel: brand name in the current page language.
+  # Gulfotel: names in the current page language. The dashboard is the Gulfotel product
+  # Midyaf (مضياف); Gulfotel is the company behind it ("بتقنية غلفوتيل" / "Powered by Gulfotel").
   module GulfotelBrand
     def self.arabic? = I18n.locale.to_s.start_with?("ar")
-    def self.name = arabic? ? "غلفوتيل" : "Gulfotel"
+    def self.name = arabic? ? "مضياف" : "Midyaf"
+    def self.company = arabic? ? "غلفوتيل" : "Gulfotel"
+    def self.lang = arabic? ? "ar" : "en"
     def self.dir = arabic? ? "rtl" : "ltr"
   end
 RUBY
@@ -93,13 +97,13 @@ renamed = 0
 files.uniq.each do |path|
   renamed += 1 if edit(path) do |t|
     if path.match?(AR_FILE)
-      t.gsub(WORD, "غلفوتيل")
+      t.gsub(WORD, "مضياف")
     elsif path.end_with?(".erb")
       # inside Ruby code (<% ... %>) the literal becomes a call; in the HTML an output tag
       t = t.gsub(/<%.*?%>/m) { |code| code.gsub(/(['"])Chatwoot\1/, "GulfotelBrand.name") }
       t.gsub(WORD, "<%= GulfotelBrand.name %>")
     else
-      t.gsub(WORD, "Gulfotel")
+      t.gsub(WORD, "Midyaf")
     end
   end
 end
@@ -362,3 +366,59 @@ must_edit("app/views/super_admin/devise/sessions/new.html.erb", "admin sign-in e
         '"For system settings. To work on conversations, use the normal sign-in page.") do')
 end
 log "sign-in pages restyled"
+
+# --- 9. Product name and logos: Midyaf (مضياف), powered by Gulfotel.
+# Logos (patches/brand/, drawn for Gulfotel) are served from /gulfotel/. The installation's
+# name and logo settings follow the page language (patches/gulfotel_product_brand.rb).
+FileUtils.mkdir_p("public/gulfotel")
+Dir[File.join(SRC, "patches", "brand", "*.svg")].each { |f| FileUtils.cp(f, "public/gulfotel/") }
+FileUtils.cp(File.join(SRC, "patches", "gulfotel_product_brand.rb"), "config/initializers/")
+logos = 0
+Dir["app/views/**/*.erb"].each do |f|
+  logos += 1 if edit(f) do |t|
+    t.gsub(%r{/brand-assets/logo_dark\.svg\?v=gulfotel}, '/gulfotel/midyaf-<%= GulfotelBrand.lang %>-dark.svg')
+     .gsub(%r{/brand-assets/logo\.svg\?v=gulfotel}, '/gulfotel/midyaf-<%= GulfotelBrand.lang %>.svg')
+  end
+end
+abort "rebrand: no page uses the product logo" if logos.zero?
+powered_erb = <<~HTML
+  <a href="#{HOME}" class="mt-8 flex items-center justify-center gap-2 text-xs text-n-slate-11 hover:text-n-slate-12">
+          <span><%= GulfotelBrand.arabic? ? "بتقنية" : "Powered by" %></span>
+          <img src="/gulfotel/gulfotel-<%= GulfotelBrand.lang %>.svg" alt="<%= GulfotelBrand.company %>" class="h-4 w-auto dark:hidden">
+          <img src="/gulfotel/gulfotel-<%= GulfotelBrand.lang %>-dark.svg" alt="<%= GulfotelBrand.company %>" class="hidden h-4 w-auto dark:block">
+        </a>
+HTML
+must_edit("app/views/super_admin/application/_standalone.html.erb", "powered by Gulfotel (setup and admin sign-in)") do |t|
+  abort "rebrand: standalone </main> not unique" unless t.scan("    </main>").size == 1
+  t.sub("    </main>", "      " + powered_erb + "    </main>")
+end
+must_edit("app/javascript/v3/views/login/Index.vue", "powered by Gulfotel (sign-in)") do |t|
+  tail = "    </section>\n  </main>\n</template>"
+  abort "rebrand: login page end not found" unless t.include?(tail)
+  t.sub(tail, <<~VUE.chomp)
+        </section>
+        <a
+          href="#{HOME}"
+          class="flex items-center justify-center gap-2 mx-auto mt-8 text-xs text-n-slate-11 hover:text-n-slate-12"
+        >
+          <span>{{ $i18n.locale.startsWith('ar') ? 'بتقنية' : 'Powered by' }}</span>
+          <img
+            :src="`/gulfotel/gulfotel-${$i18n.locale.startsWith('ar') ? 'ar' : 'en'}.svg`"
+            :alt="$i18n.locale.startsWith('ar') ? 'غلفوتيل' : 'Gulfotel'"
+            class="block w-auto h-4 dark:hidden"
+          />
+          <img
+            :src="`/gulfotel/gulfotel-${$i18n.locale.startsWith('ar') ? 'ar' : 'en'}-dark.svg`"
+            :alt="$i18n.locale.startsWith('ar') ? 'غلفوتيل' : 'Gulfotel'"
+            class="hidden w-auto h-4 dark:block"
+          />
+        </a>
+      </main>
+    </template>
+  VUE
+end
+must_edit("app/views/layouts/mailer/base.liquid", "powered by Gulfotel (email footer)") do |t|
+  t.gsub("{{ brand_name }}</a>.", "{{ brand_name }}</a>, powered by Gulfotel.")
+   .gsub("{{ brand_name }}</span>.", "{{ brand_name }}</span>, powered by Gulfotel.")
+end
+log "product name Midyaf (مضياف), its logos, and powered by Gulfotel on the sign-in pages and emails"

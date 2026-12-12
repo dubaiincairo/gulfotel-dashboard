@@ -47,12 +47,12 @@
  {
   "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
   "literal": "'Your Chatwoot account deletion has been scheduled'",
-  "arabic": "'تمت جدولة حذف حسابك في غلفوتيل'"
+  "arabic": "'تمت جدولة حذف حسابك في مضياف'"
  },
  {
   "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
   "literal": "'Your Chatwoot account is scheduled for deletion due to inactivity'",
-  "arabic": "'تمت جدولة حذف حسابك في غلفوتيل بسبب عدم النشاط'"
+  "arabic": "'تمت جدولة حذف حسابك في مضياف بسبب عدم النشاط'"
  },
  {
   "file": "app/mailers/administrator_notifications/account_notification_mailer.rb",
