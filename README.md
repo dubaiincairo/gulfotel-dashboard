@@ -18,6 +18,19 @@ The new-account page's pick lists (job title, industry, source, language, time z
 pages use the Gulfotel look (no emoji, no pixel band, cobalt buttons). Logos, brand name and links are
 set in the dashboard's installation settings, not here.
 
+## Signing in: the portal only
+
+Nobody signs in on `app.gulfotel.online` itself. People open Midyaf from their card on the client portal
+(`my.gulfotel.online`), which sends them to `/gulfotel/sso/enter` with a one-time ticket
+(`patches/gulfotel_portal_sso.rb`, controller in `patches/gulfotel_portal_sso_controller.rb`).
+Midyaf's own sign-in, sign-up and password pages and the super admin console's sign-in page send people to
+the portal. Gulfotel staff who enter as the installation's super admin are also signed in to `/super_admin`
+on the same trip. Signing out lands on the portal (installation setting `LOGOUT_REDIRECT_LINK`).
+
+If the portal is down, a one-time link can still be made on the server:
+`docker exec <rails container> bundle exec rails runner 'puts User.find_by!(email: "<email>").generate_sso_link'`
+(the link works once, for a few minutes; never paste it anywhere shared).
+
 ## How a change goes live (auto-deploy)
 - Work on `main`. Nothing there touches the live server.
 - To release: `git push origin main:live` (or merge `main` into `live` on GitHub).
