@@ -18,3 +18,22 @@
       :root { --blue-1: 251 253 252; --blue-2: 245 250 246; --blue-3: 235 245 236; --blue-4: 222 239 224; --blue-5: 206 231 208; --blue-6: 186 221 189; --blue-7: 159 207 165; --blue-8: 121 188 131; --blue-9: 35 158 70; --blue-10: 20 144 60; --blue-11: 18 133 55; --blue-12: 10 63 24; }
       body.dark { --blue-1: 10 19 11; --blue-2: 15 27 17; --blue-3: 16 47 22; --blue-4: 9 61 24; --blue-5: 19 75 32; --blue-6: 44 94 53; --blue-7: 42 105 55; --blue-8: 49 125 65; --blue-9: 35 158 70; --blue-10: 8 145 58; --blue-11: 133 198 142; --blue-12: 208 232 211; }
     </style>
+    <%# Gulfotel: one sign-in page for every tool, the portal's. If the app itself moves to its own sign-in,
+        sign-up or password pages (signed out, link in an old email), go to the portal instead. The one-time
+        sign-in link from the portal (/app/login?sso_auth_token=…) is let through. Server side: patches/gulfotel_portal_sso.rb. %>
+    <script>
+      (function () {
+        var portal = <%= raw "#{GulfotelPortalSso::PORTAL}/".to_json %>;
+        function check() {
+          var path = location.pathname;
+          var token = new URLSearchParams(location.search).get('sso_auth_token');
+          if ((/^\/app\/login(\/|$)/.test(path) && !token) || /^\/app\/auth(\/|$)/.test(path)) location.replace(portal);
+        }
+        ['pushState', 'replaceState'].forEach(function (name) {
+          var original = history[name];
+          history[name] = function () { var result = original.apply(this, arguments); check(); return result; };
+        });
+        window.addEventListener('popstate', check);
+        check();
+      })();
+    </script>

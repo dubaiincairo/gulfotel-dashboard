@@ -146,6 +146,7 @@ class GulfotelPortalSsoController < ActionController::Base
     end
     return back_to_portal unless user&.persisted?
 
+    sign_in_super_admin_console(user, claims)
     redirect_to user.generate_sso_link, allow_other_host: true
   rescue StandardError => e
     Rails.logger.warn("[gulfotel-sso] sign-in from the portal failed: #{e.class}")
@@ -154,6 +155,16 @@ class GulfotelPortalSsoController < ActionController::Base
 
   private
 
+  # The super admin console (/super_admin) has no sign-in page of its own any more: Gulfotel staff who
+  # enter as the installation's super admin are signed in to it on the same trip from the portal.
+  def sign_in_super_admin_console(user, claims)
+    return unless user.type == 'SuperAdmin' && claims['stf'] == true
+
+    sign_in(:super_admin, SuperAdmin.find(user.id))
+  rescue StandardError => e
+    Rails.logger.warn("[gulfotel-sso] super admin console sign-in skipped: #{e.class}")
+  end
+
   def back_to_portal
     redirect_to "#{GulfotelPortalSso::PORTAL}/?notice=sso-failed", allow_other_host: true
   end
@@ -161,4 +172,15 @@ end
 
 Rails.application.routes.prepend do
   get '/gulfotel/sso/enter', to: 'gulfotel_portal_sso#enter'
+
+  # One sign-in page for every Gulfotel tool: the portal's (owner rule, 2026-12-12). Midyaf's own sign-in,
+  # sign-up, confirmation and password pages, and the super admin console's sign-in, send people there.
+  # The one-time link that /gulfotel/sso/enter hands out (/app/login?email=…&sso_auth_token=…) still opens.
+  # In-app navigation to these pages is caught in the browser too (patches/head.html.erb).
+  to_portal = redirect(status: 302) { |_params, _request| "#{GulfotelPortalSso::PORTAL}/" }
+  get '/app/login', to: to_portal, constraints: ->(req) { req.query_parameters['sso_auth_token'].blank? }
+  get '/app/login/sso', to: to_portal
+  get '/app/auth', to: to_portal
+  get '/app/auth/*rest', to: to_portal
+  get '/super_admin/sign_in', to: to_portal
 end
