@@ -325,6 +325,8 @@ log "new-account page lists in Arabic"
 # --- 7. Ported from the Swiss Blue dashboard (Dec 2026), made general for every Gulfotel hotel: see patches/.
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_team_visibility.rb"), "config/initializers/gulfotel_team_visibility.rb")
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_online_default.rb"), "config/initializers/gulfotel_online_default.rb")
+# Sign-in from the portal (my.gulfotel.online): see patches/gulfotel_portal_sso.rb.
+FileUtils.cp(File.join(SRC, "patches", "gulfotel_portal_sso.rb"), "config/initializers/gulfotel_portal_sso.rb")
 FileUtils.cp(File.join(SRC, "patches", "zz_gulfotel.yml"), "config/locales/zz_gulfotel.yml")
 must_edit("app/views/layouts/vueapp.html.erb", "head and body additions") do |t|
   abort "rebrand: vueapp </head> or </body> not unique" unless t.scan("</head>").size == 1 && t.scan("</body>").size == 1
