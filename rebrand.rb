@@ -376,8 +376,8 @@ FileUtils.cp(File.join(SRC, "patches", "gulfotel_product_brand.rb"), "config/ini
 logos = 0
 Dir["app/views/**/*.erb"].each do |f|
   logos += 1 if edit(f) do |t|
-    t.gsub(%r{/brand-assets/logo_dark\.svg\?v=gulfotel}, '/gulfotel/midyaf-<%= GulfotelBrand.lang %>-dark.svg')
-     .gsub(%r{/brand-assets/logo\.svg\?v=gulfotel}, '/gulfotel/midyaf-<%= GulfotelBrand.lang %>.svg')
+    t.gsub(%r{/brand-assets/logo_dark\.svg\?v=gulfotel}, '/gulfotel/midyaf-<%= GulfotelBrand.lang %>-dark.svg?v=2')
+     .gsub(%r{/brand-assets/logo\.svg\?v=gulfotel}, '/gulfotel/midyaf-<%= GulfotelBrand.lang %>.svg?v=2')
   end
 end
 abort "rebrand: no page uses the product logo" if logos.zero?
