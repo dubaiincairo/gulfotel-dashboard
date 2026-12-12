@@ -12,3 +12,9 @@
       .prose-bubble :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start !important; }
       .ProseMirror :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start !important; }
     </style>
+    <%# Gulfotel: Midyaf's own colours. Chatwoot's blue scale (buttons, links, focus, selection) becomes Midyaf green
+        at the same lightness steps, so contrast stays as designed. Brand buttons: #128537 (white text 4.7:1). %>
+    <style>
+      :root { --blue-1: 251 253 252; --blue-2: 245 250 246; --blue-3: 235 245 236; --blue-4: 222 239 224; --blue-5: 206 231 208; --blue-6: 186 221 189; --blue-7: 159 207 165; --blue-8: 121 188 131; --blue-9: 35 158 70; --blue-10: 20 144 60; --blue-11: 18 133 55; --blue-12: 10 63 24; }
+      body.dark { --blue-1: 10 19 11; --blue-2: 15 27 17; --blue-3: 16 47 22; --blue-4: 9 61 24; --blue-5: 19 75 32; --blue-6: 44 94 53; --blue-7: 42 105 55; --blue-8: 49 125 65; --blue-9: 35 158 70; --blue-10: 8 145 58; --blue-11: 133 198 142; --blue-12: 208 232 211; }
+    </style>

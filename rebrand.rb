@@ -345,11 +345,11 @@ must_edit("app/views/super_admin/application/_standalone.html.erb", "Gulfotel si
         "<%= heading %></h1>\n      <% if subheading %><p class=\"mt-2 text-center text-sm leading-6 text-n-slate-11\"><%= subheading %></p><% end %>")
    .sub("</head>", <<~HTML + "</head>")
      <style>
-         /* Gulfotel cobalt on the sign-in pages */
-         .bg-n-brand { background-color: #1b4dff !important; }
-         .hover\\:bg-n-blue-10:hover { background-color: #123acc !important; }
-         .focus-visible\\:outline-n-brand:focus-visible { outline-color: #1b4dff !important; }
-         input:focus { border-color: #1b4dff; }
+         /* Midyaf green on the admin sign-in and setup pages */
+         .bg-n-brand { background-color: #128537 !important; }
+         .hover\\:bg-n-blue-10:hover { background-color: #0e6b2c !important; }
+         .focus-visible\\:outline-n-brand:focus-visible { outline-color: #128537 !important; }
+         input:focus { border-color: #128537; }
        </style>
    HTML
 end
@@ -366,6 +366,11 @@ must_edit("app/views/super_admin/devise/sessions/new.html.erb", "admin sign-in e
         '"For system settings. To work on conversations, use the normal sign-in page.") do')
 end
 log "sign-in pages restyled"
+
+# Midyaf's button colour: Tailwind's n-brand is a fixed hex in theme/colors.js (the blue scale is
+# overridden with CSS variables in patches/head.html.erb). #128537 keeps white button text at 4.7:1.
+must_edit("theme/colors.js", "Midyaf brand colour") { |t| t.sub("brand: '#2781F6'", "brand: '#128537'") }
+log "buttons and links in Midyaf green"
 
 # --- 9. Product name and logos: Midyaf (مضياف), powered by Gulfotel.
 # Logos (patches/brand/, drawn for Gulfotel) are served from /gulfotel/. The installation's
