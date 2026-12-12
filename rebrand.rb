@@ -169,3 +169,151 @@ branding = "app/javascript/shared/components/Branding.vue"
 if edit(branding) { |t| t.sub('v-if="globalConfig.brandName && !disableBranding"', 'v-if="false"') }
   log "powered-by strip removed"
 end
+
+# --- 6. New-account page (/app/accounts/:id/onboarding): its pick lists are hard-coded English in
+# Chatwoot's code, not translations. Arabic labels when the dashboard is in Arabic (values sent
+# to the server stay the same), Arabic language and time-zone names, and Arabic preselected.
+def must_edit(path, what)
+  abort "rebrand: #{path} missing (#{what})" unless File.exist?(path)
+  abort "rebrand: #{path}: #{what} not found" unless edit(path) { |t| yield t }
+end
+ONB = "app/javascript/dashboard/routes/dashboard/onboarding"
+must_edit("#{ONB}/shared/constants.js", "Arabic labels") { |t| t + <<~'JS' }
+
+  // Gulfotel: Arabic labels for the lists above (values unchanged).
+  const GF_AR = {
+    founder: 'المؤسس / الرئيس التنفيذي',
+    product_manager: 'مدير المنتج',
+    engineering: 'الهندسة والتقنية',
+    support_lead: 'قائد فريق الدعم',
+    marketing: 'التسويق',
+    sales: 'المبيعات',
+    other: 'أخرى',
+    'Aerospace & Defense': 'الطيران والدفاع',
+    'Agriculture & Food': 'الزراعة والغذاء',
+    'Automotive & Transportation': 'السيارات والنقل',
+    'Chemicals & Materials': 'الكيماويات والمواد',
+    'Construction & Built Environment': 'البناء والتشييد',
+    'Consumer Packaged Goods (CPG)': 'السلع الاستهلاكية',
+    Education: 'التعليم',
+    Entertainment: 'الترفيه',
+    Finance: 'المالية والمصارف',
+    'Government & Nonprofit': 'الجهات الحكومية وغير الربحية',
+    Healthcare: 'الرعاية الصحية',
+    'Hospitality & Tourism': 'الضيافة والسياحة',
+    'Industrial & Energy': 'الصناعة والطاقة',
+    'Legal & Compliance': 'القانون والامتثال',
+    'Lifestyle & Leisure': 'أسلوب الحياة والاستجمام',
+    'Logistics & Supply Chain': 'الخدمات اللوجستية وسلاسل الإمداد',
+    'Luxury & Fashion': 'المنتجات الفاخرة والأزياء',
+    'News & Media': 'الأخبار والإعلام',
+    'Professional Services & Agencies': 'الخدمات المهنية والوكالات',
+    'Real Estate & PropTech': 'العقارات وتقنياتها',
+    'Retail & E-commerce': 'التجزئة والتجارة الإلكترونية',
+    Sports: 'الرياضة',
+    Technology: 'التقنية',
+    Telecommunications: 'الاتصالات',
+    Other: 'أخرى',
+    google: 'بحث جوجل',
+    reddit: 'ريديت',
+    twitter: 'إكس (تويتر سابقًا)',
+    linkedin: 'لينكدإن',
+    friend: 'صديق أو زميل',
+    blog: 'مدونة أو مقال',
+    github: 'جيت هب',
+  };
+
+  // Hotels first: "Hospitality & Tourism" leads the industry list.
+  export const gfArabicOptions = opts => {
+    const out = opts.map(o => ({ ...o, label: GF_AR[o.value] ?? o.label }));
+    const i = out.findIndex(o => o.value === 'Hospitality & Tourism');
+    if (i > 0) out.unshift(out.splice(i, 1)[0]);
+    return out;
+  };
+
+  export const gfArabicLanguage = (code, fallback) => {
+    try {
+      return (
+        new Intl.DisplayNames(['ar'], { type: 'language' }).of(
+          String(code).replace('_', '-')
+        ) || fallback
+      );
+    } catch {
+      return fallback;
+    }
+  };
+
+  const GF_TZ_AR = {
+    'Asia/Riyadh': 'الرياض',
+    'Asia/Dubai': 'دبي',
+    'Asia/Kuwait': 'الكويت',
+    'Asia/Qatar': 'الدوحة',
+    'Asia/Bahrain': 'البحرين',
+    'Asia/Muscat': 'مسقط',
+    'Africa/Cairo': 'القاهرة',
+    'Asia/Amman': 'عمّان',
+    'Asia/Baghdad': 'بغداد',
+    'Asia/Beirut': 'بيروت',
+    'Asia/Damascus': 'دمشق',
+    'Asia/Aden': 'عدن',
+    'Africa/Khartoum': 'الخرطوم',
+    'Africa/Tripoli': 'طرابلس',
+    'Africa/Tunis': 'تونس',
+    'Africa/Algiers': 'الجزائر',
+    'Africa/Casablanca': 'الدار البيضاء',
+    'Europe/Istanbul': 'إسطنبول',
+    'Europe/London': 'لندن',
+    UTC: 'التوقيت العالمي المنسّق',
+  };
+
+  // Arab capitals first by name; every other zone by its Arabic zone name
+  // (zones that share a name keep the same clock, so one of each is enough).
+  export const gfArabicTimezones = (zones, current) => {
+    const first = Object.keys(GF_TZ_AR)
+      .filter(tz => zones.includes(tz) || tz === 'UTC')
+      .map(tz => ({ value: tz, label: GF_TZ_AR[tz] }));
+    const seen = new Set();
+    const rest = [];
+    zones.forEach(tz => {
+      if (GF_TZ_AR[tz]) return;
+      let name = '';
+      try {
+        name =
+          new Intl.DateTimeFormat('ar', { timeZone: tz, timeZoneName: 'longGeneric' })
+            .formatToParts(new Date())
+            .find(p => p.type === 'timeZoneName')?.value || '';
+      } catch {
+        name = '';
+      }
+      if (!name || /[A-Za-z]/.test(name)) {
+        if (tz === current) rest.push({ value: tz, label: tz });
+        return;
+      }
+      if (seen.has(name) && tz !== current) return;
+      seen.add(name);
+      rest.push({ value: tz, label: name });
+    });
+    rest.sort((a, b) => a.label.localeCompare(b.label, 'ar'));
+    return [...first, ...rest];
+  };
+JS
+must_edit("#{ONB}/Index.vue", "Arabic lists") do |t|
+  t.sub("} from './shared/constants';",
+        "} from './shared/constants';\nimport { gfArabicOptions, gfArabicLanguage, gfArabicTimezones } from './shared/constants';")
+   .sub("const { t } = useI18n();",
+        "const { t, locale: gfUiLocale } = useI18n();\n" \
+        "const gfIsAr = computed(() => String(gfUiLocale?.value || document.documentElement.lang || '').startsWith('ar'));\n" \
+        "const gfLocalize = opts => (gfIsAr.value ? gfArabicOptions(opts) : opts);")
+   .sub(".map(l => ({ value: l.iso_639_1_code, label: l.name }));",
+        ".map(l => ({ value: l.iso_639_1_code, label: gfIsAr.value ? gfArabicLanguage(l.iso_639_1_code, l.name) : l.name }));")
+   .sub(':options="USER_ROLE_OPTIONS"', ':options="gfLocalize(USER_ROLE_OPTIONS)"')
+   .sub(':options="INDUSTRY_OPTIONS"', ':options="gfLocalize(INDUSTRY_OPTIONS)"')
+   .sub(':options="REFERRAL_SOURCE_OPTIONS"', ':options="gfLocalize(REFERRAL_SOURCE_OPTIONS)"')
+   .sub(':options="timezoneOptions"',
+        ':options="gfIsAr ? gfArabicTimezones(timezoneOptions.map(o => o.value), timezone) : timezoneOptions"')
+end
+must_edit("#{ONB}/account-details/useAccountEnrichment.js", "Arabic first") do |t|
+  t.sub("const browserLang = navigator.language?.replace('-', '_');",
+        "const browserLang = codes.includes('ar') ? 'ar' : navigator.language?.replace('-', '_');")
+end
+log "new-account page lists in Arabic"
