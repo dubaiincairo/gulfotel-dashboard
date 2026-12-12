@@ -384,8 +384,8 @@ abort "rebrand: no page uses the product logo" if logos.zero?
 powered_erb = <<~HTML
   <a href="#{HOME}" class="mt-8 flex items-center justify-center gap-2 text-xs text-n-slate-11 hover:text-n-slate-12">
           <span><%= GulfotelBrand.arabic? ? "بتقنية" : "Powered by" %></span>
-          <img src="/gulfotel/gulfotel-<%= GulfotelBrand.lang %>.svg" alt="<%= GulfotelBrand.company %>" class="h-4 w-auto dark:hidden">
-          <img src="/gulfotel/gulfotel-<%= GulfotelBrand.lang %>-dark.svg" alt="<%= GulfotelBrand.company %>" class="hidden h-4 w-auto dark:block">
+          <img src="/gulfotel/gulfotel-<%= GulfotelBrand.lang %>.svg?v=2" alt="<%= GulfotelBrand.company %>" class="h-6 w-auto dark:hidden">
+          <img src="/gulfotel/gulfotel-<%= GulfotelBrand.lang %>-dark.svg?v=2" alt="<%= GulfotelBrand.company %>" class="hidden h-6 w-auto dark:block">
         </a>
 HTML
 must_edit("app/views/super_admin/application/_standalone.html.erb", "powered by Gulfotel (setup and admin sign-in)") do |t|
@@ -403,14 +403,14 @@ must_edit("app/javascript/v3/views/login/Index.vue", "powered by Gulfotel (sign-
         >
           <span>{{ $i18n.locale.startsWith('ar') ? 'بتقنية' : 'Powered by' }}</span>
           <img
-            :src="`/gulfotel/gulfotel-${$i18n.locale.startsWith('ar') ? 'ar' : 'en'}.svg`"
+            :src="`/gulfotel/gulfotel-${$i18n.locale.startsWith('ar') ? 'ar' : 'en'}.svg?v=2`"
             :alt="$i18n.locale.startsWith('ar') ? 'غلفوتيل' : 'Gulfotel'"
-            class="block w-auto h-4 dark:hidden"
+            class="block w-auto h-6 dark:hidden"
           />
           <img
-            :src="`/gulfotel/gulfotel-${$i18n.locale.startsWith('ar') ? 'ar' : 'en'}-dark.svg`"
+            :src="`/gulfotel/gulfotel-${$i18n.locale.startsWith('ar') ? 'ar' : 'en'}-dark.svg?v=2`"
             :alt="$i18n.locale.startsWith('ar') ? 'غلفوتيل' : 'Gulfotel'"
-            class="hidden w-auto h-4 dark:block"
+            class="hidden w-auto h-6 dark:block"
           />
         </a>
       </main>
