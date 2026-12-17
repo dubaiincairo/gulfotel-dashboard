@@ -325,6 +325,8 @@ log "new-account page lists in Arabic"
 # --- 7. Ported from the Swiss Blue dashboard (Dec 2026), made general for every Gulfotel hotel: see patches/.
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_team_visibility.rb"), "config/initializers/gulfotel_team_visibility.rb")
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_online_default.rb"), "config/initializers/gulfotel_online_default.rb")
+# Jaras tickets: no automatic assignee for ticket conversations (see patches/gulfotel_jaras.rb).
+FileUtils.cp(File.join(SRC, "patches", "gulfotel_jaras.rb"), "config/initializers/gulfotel_jaras.rb")
 # Sign-in from the portal (my.gulfotel.online): see patches/gulfotel_portal_sso.rb.
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_portal_sso.rb"), "config/initializers/gulfotel_portal_sso.rb")
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_portal_sso_controller.rb"), "app/controllers/gulfotel_portal_sso_controller.rb")
@@ -334,7 +336,7 @@ must_edit("app/views/layouts/vueapp.html.erb", "head and body additions") do |t|
   t.sub("  </head>", File.read(File.join(SRC, "patches", "head.html.erb")) + "  </head>")
    .sub("  </body>", File.read(File.join(SRC, "patches", "body.html.erb")) + "  </body>")
 end
-log "Swiss Blue improvements added (team visibility, online by default, message direction, All tab, menu button)"
+log "Swiss Blue improvements added (team visibility, online by default, message direction, All tab, menu button, Jaras tickets)"
 
 # --- 8. Sign-in, setup and admin sign-in pages: Gulfotel look instead of the stock one.
 must_edit("app/views/super_admin/application/_standalone.html.erb", "Gulfotel sign-in look") do |t|

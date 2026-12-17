@@ -105,3 +105,61 @@
         addButtons();
       })();
     </script>
+    <%# Gulfotel Jaras (جَرَس, ported from the Swiss Blue tickets, Dec 2026): a «تذكرة جديدة» / "New ticket" link at the
+        top of the left menu, for accounts where Jaras is switched on. It opens the ticket page /jaras/ on this same address
+        (served by the Gulfotel tools service through Caddy), which knows who you are from this dashboard's own sign-in.
+        Each ticket becomes a conversation in the account's «جرس» inbox. Re-inserted whenever Vue redraws the menu;
+        re-check the `aside nav > ul` selector on Chatwoot upgrades. %>
+    <script>
+      (function () {
+        if (window.__gfJaras) return;
+        window.__gfJaras = true;
+        var known = {};
+        function accountId() {
+          var m = location.pathname.match(/^\/app\/accounts\/(\d+)/);
+          return m ? m[1] : null;
+        }
+        function arabicUi() { return (document.documentElement.lang || '').indexOf('ar') === 0 || document.documentElement.dir === 'rtl'; }
+        function check(id) {
+          if (known[id] !== undefined) return;
+          known[id] = 'pending';
+          fetch('/jaras/api/enabled?account=' + id, { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : { enabled: false }; })
+            .then(function (j) { known[id] = !!(j && j.enabled); addLink(); })
+            .catch(function () { known[id] = false; });
+        }
+        function addLink() {
+          var id = accountId();
+          var old = document.getElementById('gf-new-ticket');
+          if (!id) { if (old) old.remove(); return; }
+          check(id);
+          if (known[id] !== true) { if (old) old.remove(); return; }
+          var list = document.querySelector('aside nav > ul');
+          if (!list) return;
+          var ar = arabicUi();
+          var label = ar ? 'تذكرة جديدة' : 'New ticket';
+          var href = '/jaras/?account=' + id + '&lang=' + (ar ? 'ar' : 'en');
+          if (old && old.parentNode === list && old.getAttribute('data-href') === href) return;
+          if (old) old.remove();
+          var li = document.createElement('li');
+          li.id = 'gf-new-ticket';
+          li.setAttribute('data-href', href);
+          li.className = 'grid gap-1 text-sm cursor-pointer select-none min-w-0';
+          var a = document.createElement('a');
+          a.className = 'flex items-center gap-2 px-1.5 py-1 rounded-lg h-8 min-w-0 text-n-slate-11 hover:bg-n-alpha-2';
+          a.href = href;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.title = label;
+          a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4.5L4 17h16l-2-3.5V9a6 6 0 0 0-6-6z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>';
+          var span = document.createElement('span');
+          span.className = 'truncate text-body-main';
+          span.textContent = label;
+          a.appendChild(span);
+          li.appendChild(a);
+          list.insertBefore(li, list.firstChild);
+        }
+        new MutationObserver(addLink).observe(document.documentElement, { childList: true, subtree: true });
+        addLink();
+      })();
+    </script>
