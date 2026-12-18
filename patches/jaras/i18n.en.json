@@ -15,7 +15,11 @@
       "TITLE": "Jaras is not switched on for this account",
       "TEXT": "Ask Gulfotel to switch it on, then open this page again."
     },
-    "TABS": { "BOARD": "Board", "TICKETS": "Tickets", "SETTINGS": "Settings" },
+    "TABS": {
+      "BOARD": "Board",
+      "TICKETS": "Tickets",
+      "SETTINGS": "Settings"
+    },
     "BOARD": {
       "OPEN_NOW": "Open now",
       "LATE_NOW": "Late now",
@@ -44,8 +48,18 @@
       "LATE_BY": "Late by {time}",
       "CLOSED_ON_TIME": "Closed on time",
       "CLOSED_LATE": "Closed late",
-      "FILTER": { "OPEN": "Open", "LATE": "Late", "CLOSED": "Closed", "ALL": "All" },
-      "STATE": { "OPEN": "Open", "LATE": "Late", "CLOSED": "Closed", "ESCALATED": "Escalated" }
+      "FILTER": {
+        "OPEN": "Open",
+        "LATE": "Late",
+        "CLOSED": "Closed",
+        "ALL": "All"
+      },
+      "STATE": {
+        "OPEN": "Open",
+        "LATE": "Late",
+        "CLOSED": "Closed",
+        "ESCALATED": "Escalated"
+      }
     },
     "SETTINGS": {
       "PEOPLE": {
@@ -73,11 +87,24 @@
       "FORM": {
         "TITLE": "Ticket form",
         "PHOTO": "A photo is required",
-        "PHOTO_HELP": "Staff must attach at least one photo or screenshot to open a ticket."
+        "PHOTO_HELP": "Staff must attach at least one photo or screenshot to open a ticket.",
+        "DEPARTMENTS": "Senders' departments",
+        "DEPARTMENTS_PLACEHOLDER": "Type a department and press Enter",
+        "DEPARTMENTS_HELP": "If you add departments, staff choose theirs when opening a ticket, and it shows on the ticket and in its labels. Leave empty to skip the question.",
+        "DEPARTMENTS_ERROR": "Up to 20 departments, each name 2 to 40 characters"
       },
       "SAVE": "Save changes",
       "SAVED": "Jaras settings saved",
-      "SAVE_FAILED": "The settings were not saved. Try again."
+      "SAVE_FAILED": "The settings were not saved. Try again.",
+      "ALERTS": {
+        "TITLE": "Alerts",
+        "SUMMARY": "Morning summary",
+        "SUMMARY_HELP": "At 08:00 Riyadh time the followers get a note with the open and late tickets, if there are any.",
+        "EMAIL": "E-mail copy of every new ticket",
+        "EMAIL_PLACEHOLDER": "Manager's e-mail",
+        "EMAIL_HELP": "Every new ticket is sent to this address. Leave empty to switch off.",
+        "EMAIL_ERROR": "Enter a valid e-mail address"
+      }
     }
   }
 }
