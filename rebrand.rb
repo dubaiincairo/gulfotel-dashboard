@@ -327,6 +327,48 @@ FileUtils.cp(File.join(SRC, "patches", "gulfotel_team_visibility.rb"), "config/i
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_online_default.rb"), "config/initializers/gulfotel_online_default.rb")
 # Jaras tickets: no automatic assignee for ticket conversations (see patches/gulfotel_jaras.rb).
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_jaras.rb"), "config/initializers/gulfotel_jaras.rb")
+# Jaras page inside the dashboard (board, tickets, settings): patches/jaras/ becomes one of the dashboard's
+# own pages, built with its own components, so it looks and behaves like the rest. It talks to the Jaras
+# service on this same address (/jaras/api) and its menu item shows only where Jaras is switched on.
+JARAS = "app/javascript/dashboard/routes/dashboard/jaras"
+FileUtils.mkdir_p(JARAS)
+Dir[File.join(SRC, "patches", "jaras", "*.{vue,js}")].each { |f| FileUtils.cp(f, JARAS) }
+%w[en ar].each do |lang|
+  must_edit("app/javascript/dashboard/i18n/locale/#{lang}/settings.json", "Jaras texts (#{lang})") do |t|
+    texts = JSON.parse(File.read(File.join(SRC, "patches", "jaras", "i18n.#{lang}.json"), encoding: "UTF-8"))
+    JSON.pretty_generate(JSON.parse(t).merge(texts)) + "\n"
+  end
+end
+must_edit("app/javascript/dashboard/routes/dashboard/dashboard.routes.js", "Jaras routes") do |t|
+  abort "rebrand: dashboard.routes.js changed (Jaras routes)" unless t.include?("        ...captainRoutes,\n")
+  t.sub("import AppContainer from './Dashboard.vue';",
+        "import { routes as jarasRoutes } from './jaras/jaras.routes';\nimport AppContainer from './Dashboard.vue';")
+   .sub("        ...captainRoutes,\n", "        ...captainRoutes,\n        ...jarasRoutes,\n")
+end
+must_edit("app/javascript/dashboard/components-next/sidebar/Sidebar.vue", "Jaras menu item") do |t|
+  spots = ["import SidebarGroup from './SidebarGroup.vue';\n",
+           "const currentUserId = useMapGetter('getCurrentUserID');\n",
+           "    {\n      name: 'Contacts',\n"]
+  abort "rebrand: Sidebar.vue changed (Jaras menu item)" unless spots.all? { |s| t.scan(s).size == 1 }
+  t.sub(spots[0], spots[0] + "import { useJarasEnabled } from 'dashboard/routes/dashboard/jaras/api';\n")
+   .sub(spots[1], spots[1] + <<~'JS')
+     const jaras = useJarasEnabled();
+     watch(accountId, id => jaras.check(id), { immediate: true });
+   JS
+   .sub(spots[2], <<~'JS'.gsub(/^/, "    ") + spots[2])
+     ...(jaras.isEnabled(accountId.value)
+       ? [
+           {
+             name: 'Jaras',
+             label: t('JARAS.MENU'),
+             icon: 'i-lucide-bell-ring',
+             to: accountScopedRoute('jaras_board'),
+             activeOn: ['jaras_board', 'jaras_tickets', 'jaras_settings'],
+           },
+         ]
+       : []),
+   JS
+end
 # Sign-in from the portal (my.gulfotel.online): see patches/gulfotel_portal_sso.rb.
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_portal_sso.rb"), "config/initializers/gulfotel_portal_sso.rb")
 FileUtils.cp(File.join(SRC, "patches", "gulfotel_portal_sso_controller.rb"), "app/controllers/gulfotel_portal_sso_controller.rb")

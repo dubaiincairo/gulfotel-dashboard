@@ -1,0 +1,83 @@
+{
+  "JARAS": {
+    "TITLE": "Jaras",
+    "MENU": "Jaras tickets",
+    "DESCRIPTION": "Internal tickets between your branches and departments: what is open, what is late, and who answers.",
+    "NEW_TICKET": "New ticket",
+    "ERROR": "Could not reach Jaras. Try again in a moment.",
+    "RETRY": "Try again",
+    "GENERAL": "General",
+    "BRANCH": "Branch",
+    "CATEGORY": "Category",
+    "PRIORITY": "Priority",
+    "OPENED_BY": "Opened by",
+    "OFF": {
+      "TITLE": "Jaras is not switched on for this account",
+      "TEXT": "Ask Gulfotel to switch it on, then open this page again."
+    },
+    "TABS": { "BOARD": "Board", "TICKETS": "Tickets", "SETTINGS": "Settings" },
+    "BOARD": {
+      "OPEN_NOW": "Open now",
+      "LATE_NOW": "Late now",
+      "ESCALATED_NOW": "Escalated now",
+      "PERIOD": "In the period",
+      "LAST_DAYS": "Last {time}",
+      "OPENED": "Opened",
+      "CLOSED": "Closed",
+      "ON_TIME": "Closed on time",
+      "AVG_CLOSE": "Average time to close",
+      "PER_DAY": "Tickets per day",
+      "BY_BRANCH": "By branch",
+      "BY_CATEGORY": "By category",
+      "BY_PRIORITY": "By priority",
+      "BY_REQUESTER": "Who opens the most tickets",
+      "NO_DATA": "No tickets in this period."
+    },
+    "TICKETS": {
+      "NUMBER": "Number",
+      "SUBJECT": "Ticket",
+      "DEADLINE": "Deadline",
+      "STATUS": "Status",
+      "ALL_BRANCHES": "All branches",
+      "EMPTY": "No tickets here.",
+      "LEFT": "{time} left",
+      "LATE_BY": "Late by {time}",
+      "CLOSED_ON_TIME": "Closed on time",
+      "CLOSED_LATE": "Closed late",
+      "FILTER": { "OPEN": "Open", "LATE": "Late", "CLOSED": "Closed", "ALL": "All" },
+      "STATE": { "OPEN": "Open", "LATE": "Late", "CLOSED": "Closed", "ESCALATED": "Escalated" }
+    },
+    "SETTINGS": {
+      "PEOPLE": {
+        "TITLE": "People",
+        "TEXT": "A ticket always goes to its branch team. These people are added on top."
+      },
+      "RESPONSIBLE": {
+        "LABEL": "Responsible person",
+        "NONE": "Nobody: the branch team decides",
+        "HELP": "Every new ticket is assigned to this person."
+      },
+      "FOLLOWERS": {
+        "LABEL": "Followers of every ticket",
+        "NONE": "Choose people",
+        "HELP": "They are notified of every reply, and mentioned when a ticket passes twice its deadline."
+      },
+      "DEADLINES": {
+        "TITLE": "Deadlines",
+        "TEXT": "Hours allowed before a ticket counts as late, by priority (1 to 720). At the deadline the branch team is alerted; at twice the deadline the followers are.",
+        "URGENT": "Urgent (hours)",
+        "HIGH": "High (hours)",
+        "NORMAL": "Normal (hours)"
+      },
+      "HOURS_ERROR": "A whole number from 1 to 720",
+      "FORM": {
+        "TITLE": "Ticket form",
+        "PHOTO": "A photo is required",
+        "PHOTO_HELP": "Staff must attach at least one photo or screenshot to open a ticket."
+      },
+      "SAVE": "Save changes",
+      "SAVED": "Jaras settings saved",
+      "SAVE_FAILED": "The settings were not saved. Try again."
+    }
+  }
+}

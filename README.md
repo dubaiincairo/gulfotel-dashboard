@@ -18,6 +18,11 @@ The new-account page's pick lists (job title, industry, source, language, time z
 pages use the Gulfotel look (no emoji, no pixel band, cobalt buttons). Logos, brand name and links are
 set in the dashboard's installation settings, not here.
 
+`patches/jaras/` is the Jaras tickets page (board, ticket list, settings). `rebrand.rb` copies it into the
+dashboard's own source before the bundles are built, adds its routes, its Arabic and English texts and a
+«تذاكر جرس» menu item that shows only for accounts where Jaras is switched on. It reads `/jaras/api/*`, which
+Caddy sends to the tools service (`gulfotel-tools`, `docs/jaras.md`).
+
 ## Signing in: the portal only
 
 Nobody signs in on `app.gulfotel.online` itself. People open Midyaf from their card on the client portal
